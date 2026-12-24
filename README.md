@@ -134,16 +134,6 @@ We switched to a 2D browser board with chess.js for move validation and chessboa
   <img src="https://raw.githubusercontent.com/Blessymolcharls/Blessymolcharls/output/pacman.svg" alt="Magical Pac-Man eating the active squares on my GitHub contribution calendar">
 </picture>
 
-<details>
-<summary>Release the original contribution snake</summary>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Blessymolcharls/Blessymolcharls/output/snake-dark.svg">
-  <img src="https://raw.githubusercontent.com/Blessymolcharls/Blessymolcharls/output/snake.svg" alt="The original snake winding through the same contribution calendar">
-</picture>
-
-</details>
-
 ---
 
 <div align="center">
