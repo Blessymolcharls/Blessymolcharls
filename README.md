@@ -99,29 +99,77 @@ We switched to a 2D browser board with chess.js for move validation and chessboa
 
 ## THE SPELLBOOK
 
-<p align="center">
-  <img src="assets/spellbook.svg" width="498" alt="36 technology icons, from C and Python to Blender, Figma and Canva. The table below lists the full set.">
+<p>
+<picture>
+  <source media="(max-width: 371px) and (prefers-color-scheme: dark)" srcset="assets/spellbook/charms-small-dark.svg">
+  <source media="(max-width: 371px)" srcset="assets/spellbook/charms-small-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/spellbook/charms-dark.svg">
+  <img width="392" src="assets/spellbook/charms-light.svg" alt="CHARMS · Programming Languages — Python, Java, C, C++, JavaScript, TypeScript, Dart">
+</picture>
+<picture>
+  <source media="(max-width: 371px) and (prefers-color-scheme: dark)" srcset="assets/spellbook/transfiguration-small-dark.svg">
+  <source media="(max-width: 371px)" srcset="assets/spellbook/transfiguration-small-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/spellbook/transfiguration-dark.svg">
+  <img width="392" src="assets/spellbook/transfiguration-light.svg" alt="TRANSFIGURATION · Frontend &amp; Mobile — HTML5, CSS3, React, Next.js, Tailwind CSS, Flutter">
+</picture>
+<picture>
+  <source media="(max-width: 371px) and (prefers-color-scheme: dark)" srcset="assets/spellbook/spellcraft-small-dark.svg">
+  <source media="(max-width: 371px)" srcset="assets/spellbook/spellcraft-small-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/spellbook/spellcraft-dark.svg">
+  <img width="392" src="assets/spellbook/spellcraft-light.svg" alt="SPELLCRAFT · Backend Development — Node.js, Express.js, Flask, FastAPI">
+</picture>
+<picture>
+  <source media="(max-width: 371px) and (prefers-color-scheme: dark)" srcset="assets/spellbook/potions-small-dark.svg">
+  <source media="(max-width: 371px)" srcset="assets/spellbook/potions-small-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/spellbook/potions-dark.svg">
+  <img width="392" src="assets/spellbook/potions-light.svg" alt="POTIONS · Databases — MySQL, PostgreSQL, MongoDB, SQLite">
+</picture>
+<picture>
+  <source media="(max-width: 371px) and (prefers-color-scheme: dark)" srcset="assets/spellbook/divination-small-dark.svg">
+  <source media="(max-width: 371px)" srcset="assets/spellbook/divination-small-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/spellbook/divination-dark.svg">
+  <img width="392" src="assets/spellbook/divination-light.svg" alt="DIVINATION · Artificial Intelligence &amp; Data Science — PyTorch, OpenCV, NumPy, pandas, scikit-learn">
+</picture>
+<picture>
+  <source media="(max-width: 371px) and (prefers-color-scheme: dark)" srcset="assets/spellbook/muggle-engineering-small-dark.svg">
+  <source media="(max-width: 371px)" srcset="assets/spellbook/muggle-engineering-small-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/spellbook/muggle-engineering-dark.svg">
+  <img width="392" src="assets/spellbook/muggle-engineering-light.svg" alt="MUGGLE ENGINEERING · Hardware &amp; IoT — Arduino, ESP32">
+</picture>
+<picture>
+  <source media="(max-width: 371px) and (prefers-color-scheme: dark)" srcset="assets/spellbook/enchantments-small-dark.svg">
+  <source media="(max-width: 371px)" srcset="assets/spellbook/enchantments-small-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/spellbook/enchantments-dark.svg">
+  <img width="392" src="assets/spellbook/enchantments-light.svg" alt="ENCHANTMENTS · Developer Tools — Git, GitHub, Docker, VS Code, GitHub Actions">
+</picture>
+<picture>
+  <source media="(max-width: 371px) and (prefers-color-scheme: dark)" srcset="assets/spellbook/magical-arts-small-dark.svg">
+  <source media="(max-width: 371px)" srcset="assets/spellbook/magical-arts-small-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/spellbook/magical-arts-dark.svg">
+  <img width="392" src="assets/spellbook/magical-arts-light.svg" alt="MAGICAL ARTS · Design &amp; Creativity — Blender, Figma, Canva">
+</picture>
 </p>
 
-| Discipline | Muggle Translation |
-| --- | --- |
-| `CHARMS` | C · C++ · Java · Python · JavaScript · TypeScript · Dart |
-| `TRANSFIGURATION` | HTML5 · CSS3 · React · Next.js · Tailwind CSS · Vite · Flutter · Java Swing |
-| `SPELLCRAFT` | Node.js · Express.js · Flask · FastAPI · WebSockets · WebRTC · CGI |
-| `POTIONS` | MySQL · MariaDB · MongoDB · PostgreSQL · SQLite · Hive<br>**Database access** · SQLAlchemy · [JDBC](https://github.com/Blessymolcharls/StudySync) |
-| `DIVINATION` | **Machine learning** · PyTorch · scikit-learn · Sentence Transformers<br>**Computer vision** · OpenCV · MediaPipe |
-| `ARITHMANCY` | NumPy · pandas · Matplotlib |
-| `ANCIENT RUNES` | Data structures · Algorithms · Computer architecture · [Cache simulation with gem5](https://github.com/Blessymolcharls/cacheanalysis) |
-| `MUGGLE ENGINEERING` | Arduino · ESP32 · Bluetooth Low Energy (BLE) · IoT |
-| `ENCHANTMENTS` | Git · GitHub · GitHub Actions · VS Code · IntelliJ IDEA · Docker · Postman · pytest |
-| `ARTIFICIAL MAGIC` | 3D modelling in Blender · Three.js · Figma · Canva |
+<details>
+<summary><strong>ANCIENT RUNES</strong> · Additional Skills &amp; Concepts</summary>
+
+- **Computer science** · Data structures and algorithms · Computer architecture · [Cache simulation with gem5](https://github.com/Blessymolcharls/cacheanalysis)
+- **Interfaces and build tools** · Java Swing · Vite
+- **Web protocols and interfaces** · WebSockets · WebRTC · CGI
+- **Storage and database access** · MariaDB · Hive · SQLAlchemy · [JDBC](https://github.com/Blessymolcharls/StudySync)
+- **AI and data science** · Computer vision with MediaPipe · Machine learning with Sentence Transformers · Matplotlib
+- **Connectivity** · Bluetooth Low Energy (BLE)
+- **Development and testing** · IntelliJ IDEA · Postman · pytest
+- **3D graphics** · 3D modelling · Three.js
+
+</details>
 
 ## THE DAILY PROPHET
 
 <p align="center">
 <a href="https://github.com/Blessymolcharls"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/card-stats-dark.svg">
-  <img src="assets/card-stats-light.svg" width="480" alt="GitHub contributions by week over the past year, with active days and current and longest streaks">
+  <source media="(max-width: 640px)" srcset="assets/commit-chronicle-mobile.svg">
+  <img src="assets/commit-chronicle.svg" width="800" alt="The Commit Chronicle — authored public project commits, active days and repositories over 90 days, with weekly counts for the six most recently active projects in IST">
 </picture></a>
 </p>
 

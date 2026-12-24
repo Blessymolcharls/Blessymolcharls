@@ -9,6 +9,9 @@ on:
     paths:
       - "assets/projects.json"
       - "scripts/cards.py"
+      - "scripts/activity.py"
+      - "scripts/chronicle.py"
+      - "tests/test_chronicle.py"
       - ".github/workflows/radar.yml"
 
 permissions: {}
@@ -20,7 +23,7 @@ jobs:
   cards:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
@@ -32,14 +35,37 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Render curated projects and public activity
+      - name: Check activity collection and rendering
+        run: python -m unittest discover -s tests
+
+      - name: Render curated project cards
+        run: python scripts/cards.py --offline --user "$GITHUB_REPOSITORY_OWNER" --out "$RUNNER_TEMP/cards"
+
+      - name: Verify public activity and render The Commit Chronicle
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python scripts/cards.py --user "$GITHUB_REPOSITORY_OWNER"
+        run: python scripts/chronicle.py --user "$GITHUB_REPOSITORY_OWNER" --out "$RUNNER_TEMP/cards"
 
       - name: Publish changed cards only
         run: |
-          git add -- assets/card-*.svg
+          set -euo pipefail
+          # Render outside the checkout. Accept newer README-only changes without
+          # replaying a commit over someone else's edits to the inputs or outputs.
+          generated=("$RUNNER_TEMP"/cards/card-*.svg "$RUNNER_TEMP"/cards/commit-chronicle{,-mobile}.svg)
+          paths=()
+          for file in "${generated[@]}"; do
+            test -s "$file"
+            paths+=("assets/${file##*/}")
+          done
+          git fetch --no-tags --depth=1 origin main
+          if ! git diff --quiet HEAD FETCH_HEAD -- .github/workflows/radar.yml scripts/cards.py \
+              scripts/activity.py scripts/chronicle.py assets/projects.json "${paths[@]}"; then
+            echo "::error::Card inputs or outputs changed on main. Retry on the new revision."
+            exit 1
+          fi
+          git switch --detach FETCH_HEAD
+          cp -- "${generated[@]}" assets/
+          git add -- "${paths[@]}"
           if git diff --cached --quiet; then
             echo "Cards are up to date."
             exit 0
@@ -47,4 +73,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: refresh cards"
+          # A concurrent update after the fetch must reject this push.
           git push origin HEAD:main
