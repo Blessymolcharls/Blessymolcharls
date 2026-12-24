@@ -29,6 +29,7 @@ I also experiment with [machine learning for code search](https://github.com/Ble
 and occasionally [start wizard battles with a webcam](https://github.com/Blessymolcharls/wizards-duel).
 
 > `NAME` Blessy Mol Charls · `HOUSE` Ravenclaw<br>
+> `CGPA` 8.97 / 10<br>
 > `CURRENT QUEST` Building things that start with "wait — what if we tried this?"<br>
 > `WEAKNESS` Adding one more feature<br>
 > `STATUS` Mischief: ACTIVE
