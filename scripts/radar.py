@@ -29,31 +29,19 @@ import os
 import sys
 import urllib.error
 import urllib.request
+from html import escape as esc
 from pathlib import Path
 
-# Hogwarts palette: Gryffindor Scarlet primary, Hogwarts Gold secondary
 THEMES = {
     "dark": {
-        "grid": "#3B0A0A",      # Deep Burgundy — ring lines
-        "spoke": "#2a0606",     # darker burgundy — spokes
-        "label": "#e6e1d8",     # warm off-white — axis labels
-        "value": "#B8B8B8",     # Silver — secondary value text
-        "title": "#D3A625",     # Hogwarts Gold — chart title
-        "fill": "#AE0001",      # Gryffindor Scarlet — data shape fill
-        "stroke": "#CC1010",    # Scarlet lighter — data outline
-        "vertex": "#D3A625",    # Hogwarts Gold — vertex dots
-        "bg": "none",
+        "grid": "#557FAF", "spoke": "#385477", "label": "#FFF3D9",
+        "value": "#CFDDF0", "title": "#E8BD79", "fill": "#557FAF",
+        "stroke": "#8FB6DF", "vertex": "#E8BD79", "bg": "none",
     },
     "light": {
-        "grid": "#d4b8a0",      # parchment-toned grid
-        "spoke": "#e8d4b8",     # light parchment spokes
-        "label": "#1a0a00",     # near-black — axis labels
-        "value": "#5c3d1e",     # dark brown — value text
-        "title": "#AE0001",     # Scarlet — chart title
-        "fill": "#AE0001",      # Scarlet — data shape
-        "stroke": "#8b0000",    # dark scarlet outline
-        "vertex": "#D3A625",    # Gold vertices
-        "bg": "none",
+        "grid": "#B08D57", "spoke": "#C0CBD8", "label": "#142C4C",
+        "value": "#344D6B", "title": "#795018", "fill": "#628FBE",
+        "stroke": "#183153", "vertex": "#B08D57", "bg": "none",
     },
 }
 
@@ -93,12 +81,12 @@ def from_github(user: str, token: str | None, limit: int, exclude: set[str],
         if not repos:
             break
         for repo in repos:
-            if repo.get("fork") or repo.get("archived"):
+            if repo.get("fork") or repo.get("archived") or repo.get("private"):
                 continue
             try:
                 langs = _api(repo["languages_url"], token)
-            except urllib.error.HTTPError:
-                continue
+            except urllib.error.HTTPError as exc:
+                sys.exit(f"Language data incomplete (HTTP {exc.code}). Existing chart retained.")
             for name, count in langs.items():
                 if name.lower() in exclude:
                     continue
@@ -263,10 +251,6 @@ def render(title, axes, theme: str, size: int, rings: int, show_values: bool,
     return "".join(parts)
 
 
-def esc(s: str) -> str:
-    return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
-
-
 # --------------------------------------------------------------------------- #
 
 
@@ -313,7 +297,7 @@ def main(argv=None):
         svg = render(title, axes, theme, args.size, args.rings, args.values,
                      args.animate)
         dest = args.out.with_name(f"{args.out.name}-{theme}.svg")
-        dest.write_text(svg, encoding="utf-8")
+        dest.write_text(svg, encoding="utf-8", newline="\n")
         print(f"wrote {dest}  ({len(axes)} axes)")
 
 

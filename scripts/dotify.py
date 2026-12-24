@@ -4,7 +4,7 @@ dotify.py - turn a photo into dot-matrix / binary-grid art as an SVG.
 
 Usage
 -----
-    python scripts/dotify.py me.jpg -o assets/portrait
+    python scripts/dotify.py me.jpeg --profile
     python scripts/dotify.py me.jpg -o assets/portrait --mode binary --cols 64
     python scripts/dotify.py me.jpg -o assets/portrait --circle --animate --color
 
@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import math
 import sys
+from html import escape
 from pathlib import Path
 
 try:
@@ -36,11 +37,10 @@ except ImportError:  # pragma: no cover
 # themes
 # --------------------------------------------------------------------------- #
 
-# Hogwarts palette — Gryffindor Scarlet primary, Hogwarts Gold dim highlights
 THEMES = {
     # name: (foreground, dim-foreground, background-or-None)
-    "dark":  ("#CC2020", "#3B0A0A", None),   # scarlet bright / deep burgundy dim
-    "light": ("#AE0001", "#c47a7a", None),   # scarlet / muted parchment-rose dim
+    "dark":  ("#F5EBDD", "#7899BF", None),
+    "light": ("#183153", "#866536", None),
 }
 
 ASCII_RAMP = "@%#*+=-:. "  # dark -> light
@@ -151,6 +151,68 @@ def circle_falloff(x, y, cols, rows, feather=0.06):
 # svg builders
 # --------------------------------------------------------------------------- #
 
+def profile_portrait(path):
+    """Render the illustrated portrait on its own dark ground in either GitHub theme."""
+    # The source is 460px square. Frame the face and the open book together.
+    image = ImageOps.exif_transpose(Image.open(path)).convert("L")
+    side = min(image.size)
+    crop = image.crop(tuple(round(v * side / 460) for v in (43, 14, 397, 368)))
+    grid = crop.resize((108, 108), Image.Resampling.LANCZOS)
+    grid = grid.filter(ImageFilter.UnsharpMask(radius=1.35, percent=90, threshold=4))
+
+    # Round, zero-length strokes grouped by tone replace thousands of <circle>s.
+    # Keep a near-continuous highlight on the face and fine dots in the hair.
+    tones = ("#344968", "#496384", "#687E96", "#968271", "#BF9265",
+             "#D9A366", "#E7B576", "#F1C48A", "#FFDAA5", "#FFE9C7", "#FFFAE8")
+    paths = [[] for _ in tones]
+    for y in range(grid.height):
+        for x in range(grid.width):
+            if math.hypot(x - 53.5, y - 53.5) > 53.8:
+                continue
+            level = grid.getpixel((x, y))
+            if level > 12:
+                tone = round(((level - 12) / 243) ** .75 * (len(tones) - 1))
+                paths[tone].append(f"M{x} {y}h0")
+    dots = "".join(
+        f'<path stroke="{color}" stroke-width="{.36 + i * .073:.3f}" d="{"".join(points)}"/>\n'
+        for i, (color, points) in enumerate(zip(tones, paths))
+    )
+    # A graduated brass ring, with the long marks every 30 degrees.
+    ticks = "".join(
+        f'<path transform="rotate({i * 5})" d="M0 -99v{5 if i % 6 == 0 else 2}"/>'
+        for i in range(72)
+    )
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 212" width="420" height="212" role="img" aria-label="Blessy Mol Charls, illustrated in halftone">
+<defs>
+  <path id="star" d="M0 -9Q1 -1 7 0Q1 1 0 9Q-1 1 -7 0Q-1 -1 0 -9Z"/>
+  <g id="orbit">
+    <path d="M-104 0H-192M-102 -6H-160L-169 0L-160 6H-102M-94 -41L-132 -59L-174 -31L-145 -22L-113 -36M-133 46L-155 24L-181 44" stroke-width=".8" opacity=".72" fill="none"/>
+    <g stroke="none">
+      <use href="#star" x="-151"/><use href="#star" x="-174" y="-31"/>
+      <circle cx="-132" cy="-59" r="2.5"/><circle cx="-145" cy="-22" r="2"/>
+      <circle cx="-113" cy="-36" r="1.6"/><circle cx="-155" cy="24" r="2"/>
+      <circle cx="-181" cy="44" r="1.6"/><circle cx="-133" cy="46" r="2.4"/>
+      <circle cx="-192" r="2"/><circle cx="-111" cy="65" r="1.4"/>
+      <circle cx="-186" cy="19" r="1"/><circle cx="-151" cy="-63" r="1.1"/>
+    </g>
+  </g>
+</defs>
+<g transform="translate(210 106)">
+  <g stroke="#B08D57" fill="#B08D57">
+    <use href="#orbit"/><use href="#orbit" transform="rotate(180)"/>
+    <circle r="102" fill="#0B1220"/><circle r="93" fill="none" stroke-width=".7"/>
+    {ticks}
+  </g>
+  <g transform="scale(1.69) translate(-53.5 -53.5)" stroke-linecap="round">
+    {dots}
+  </g>
+  <g fill="#E4BD7C" stroke="#664723" stroke-width=".7">
+    <path d="M-102 -5l5 5-5 5-5-5zM102 -5l5 5-5 5-5-5z"/>
+  </g>
+</g>
+</svg>"""
+
+
 def svg_header(w, h, rows, opts):
     css = []
 
@@ -176,7 +238,7 @@ def svg_header(w, h, rows, opts):
         ]
 
     style = f"<style>{''.join(css)}</style>" if css else ""
-    bgrect = f'<rect width="100%" height="100%" fill="{opts.bg}"/>' if opts.bg else ""
+    bgrect = f'<rect width="100%" height="100%" fill="{escape(opts.bg)}"/>' if opts.bg else ""
     pad = opts.pad
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" '
@@ -316,6 +378,7 @@ def main(argv=None):
     p.add_argument("image", type=Path, help="source photo (jpg/png/webp)")
     p.add_argument("-o", "--out", type=Path, default=Path("assets/portrait"),
                    help="output path WITHOUT extension (default: assets/portrait)")
+    p.add_argument("--profile", action="store_true", help="write the framed README portrait")
     p.add_argument("--mode", choices=("dots", "binary", "ascii", "braille"),
                    default="dots")
     p.add_argument("--cols", type=int, default=88, help="dots across (default 88)")
@@ -377,6 +440,11 @@ def main(argv=None):
         sys.exit(f"--focus wants two numbers like 0.55,0.42 (got {args.focus!r})")
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    if args.profile:
+        dest = args.out.with_suffix(".svg")
+        dest.write_text(profile_portrait(args.image) + "\n", encoding="utf-8", newline="\n")
+        print(f"wrote {dest}")
+        return
     cols, rows, lum, rgb = load_grid(args.image, args.cols, args.contrast,
                                      args.gamma, args.cell_aspect,
                                      args.square, (fx, fy),

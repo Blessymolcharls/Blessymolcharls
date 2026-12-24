@@ -1,22 +1,55 @@
 {
-  "_comment": "Featured repositories. 'repo' must match the exact GitHub repo name.",
+  "_comment": "Curated public work in README order. Keep the classic card filenames stable, including the team chess project.",
   "projects": [
     {
-      "repo": "wizard-chess",
-      "description": "3D Harry Potter-themed browser chess game with 12 custom Blender-modelled pieces, chess.js & chessboard.js. Top 6 @ TinkerHack 3.0.",
-      "language": "JavaScript"
+      "repo": "Blessymolcharls/codesage",
+      "name": "CodeSage",
+      "focus": "Code retrieval",
+      "stack": "Python · FastAPI · scikit-learn",
+      "icon": "search"
     },
     {
-      "repo": "wizards-duel",
-      "description": "Gesture-controlled wizard battle game using MediaPipe and computer vision — because mice are too Muggle."
+      "repo": "Blessymolcharls/vault-404",
+      "name": "Vault-404",
+      "focus": "Backend systems",
+      "stack": "FastAPI · WebSockets · ESP32",
+      "icon": "vault"
     },
     {
-      "repo": "StudySync",
-      "description": "Role-based study management platform with PDF sharing, task scheduling and JDBC/MariaDB backend. Led a 4-member team."
+      "repo": "Blessymolcharls/wizards-duel",
+      "name": "Wizard Duel",
+      "focus": "Computer vision",
+      "stack": "TypeScript · MediaPipe · WebRTC",
+      "icon": "wand"
     },
     {
-      "repo": "VendorVerse",
-      "description": "Full-stack vendor management platform with REST APIs, authentication and dynamic data rendering."
+      "repo": "Blessymolcharls/MedAlert",
+      "name": "MedAlert",
+      "focus": "Embedded systems",
+      "stack": "Flutter · Hive · Bluetooth LE",
+      "icon": "pillbox"
+    },
+    {
+      "repo": "Blessymolcharls/VendorVerse",
+      "name": "VendorVerse",
+      "focus": "Full-stack web",
+      "stack": "React · Express · MongoDB",
+      "icon": "shop"
+    },
+    {
+      "repo": "diya-sankar/CHESS",
+      "slug": "wizard-chess",
+      "name": "Wizard Chess",
+      "focus": "3D prototyping",
+      "stack": "Blender · chess.js · chessboard.js",
+      "icon": "rook"
+    },
+    {
+      "repo": "Blessymolcharls/StudySync",
+      "name": "StudySync",
+      "focus": "Desktop software",
+      "stack": "Java Swing · JDBC · MariaDB",
+      "icon": "book"
     }
   ]
 }

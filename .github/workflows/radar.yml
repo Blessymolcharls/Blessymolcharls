@@ -1,8 +1,8 @@
 name: Cards
- 
+
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -11,33 +11,40 @@ on:
       - "scripts/cards.py"
       - ".github/workflows/radar.yml"
 
-permissions:
-  contents: write
+permissions: {}
+concurrency:
+  group: profile-cards
+  cancel-in-progress: false
 
 jobs:
   cards:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
-      # Self-hosted stat and repo cards.
-      - name: Stat and repo cards
+      - name: Render curated projects and public activity
         env:
-          GITHUB_TOKEN: ${{ secrets.METRICS_TOKEN || secrets.GITHUB_TOKEN }}
-        run: |
-          python scripts/cards.py \
-            --user "${{ github.repository_owner }}" \
-            --projects assets/projects.json \
-            --out assets
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/cards.py --user "$GITHUB_REPOSITORY_OWNER"
 
-      - name: Commit if changed
+      - name: Publish changed cards only
         run: |
-          git config user.name  "github-actions[bot]"
+          git add -- assets/card-*.svg
+          if git diff --cached --quiet; then
+            echo "Cards are up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/card-*.svg
-          git diff --staged --quiet || git commit -m "chore: refresh cards"
-          git push
+          git commit -m "chore: refresh cards"
+          git push origin HEAD:main

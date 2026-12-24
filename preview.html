@@ -1,143 +1,73 @@
 <!doctype html>
-<meta charset="utf-8">
-<title>profile assets preview</title>
-<style>
-  :root {
-    color-scheme: dark
-  }
-
-  body {
-    background: #0d1117;
-    color: #c9d1d9;
-    font: 15px/1.5 ui-sans-serif, Segoe UI, system-ui, sans-serif;
-    margin: 0;
-    padding: 40px;
-  }
-
-  h1 {
-    font-size: 20px;
-    color: #39d353;
-    letter-spacing: .02em
-  }
-
-  h2 {
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: .12em;
-    color: #8b949e;
-    border-bottom: 1px solid #21262d;
-    padding-bottom: 8px;
-    margin: 44px 0 18px
-  }
-
-  .row {
-    display: flex;
-    gap: 28px;
-    flex-wrap: wrap;
-    align-items: flex-start
-  }
-
-  .card {
-    background: #0d1117;
-    border: 1px solid #21262d;
-    border-radius: 10px;
-    padding: 18px
-  }
-
-  .card.light {
-    background: #fff
-  }
-
-  .tag {
-    font: 11px ui-monospace, Consolas, monospace;
-    color: #8b949e;
-    display: block;
-    margin-bottom: 10px
-  }
-
-  img {
-    display: block;
-    max-width: 100%
-  }
-
-  button {
-    background: #21262d;
-    color: #c9d1d9;
-    border: 1px solid #30363d;
-    border-radius: 6px;
-    padding: 5px 12px;
-    font: inherit;
-    font-size: 12px;
-    cursor: pointer;
-    margin-left: 14px;
-    vertical-align: middle;
-    text-transform: none;
-    letter-spacing: 0
-  }
-
-  button:hover {
-    background: #30363d;
-    border-color: #39d353;
-    color: #39d353
-  }
-
-  .missing {
-    color: #8b949e;
-    font-style: italic;
-    font-size: 13px
-  }
-</style>
-
-<h1>profile assets — local preview</h1>
-<p class="missing">Comparing Magical Pac-Man and Original Snake animations with identical contribution mechanics.</p>
-
-<h2>The Basilisk</h2>
-<div class="row">
-  <div class="card"><span class="tag">pacman-dark.svg (on dark)</span>
-    <img src="dist/pacman-dark.svg" width="880"
-      onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'missing',textContent:'not generated yet — run pacman.py'}))">
-  </div>
-  <div class="card light"><span class="tag" style="color:#57606a">pacman.svg (on light)</span>
-    <img src="dist/pacman.svg" width="880"
-      onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'missing',textContent:'not generated yet'}))">
-  </div>
-</div>
-
-<h2>Side-by-Side: Magical Pac-Man GIF vs Original Snake GIF</h2>
-<div class="row">
-  <div class="card"><span class="tag">pacman.gif (Magical Pac-Man)</span>
-    <img src="dist/pacman.gif" width="425"
-      onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'missing',textContent:'pacman.gif missing'}))">
-  </div>
-  <div class="card"><span class="tag">snake.gif (Original Snake)</span>
-    <img src="dist/snake.gif" width="425"
-      onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'missing',textContent:'snake.gif missing'}))">
-  </div>
-</div>
-
-<h2>Original Snake Reference</h2>
-<div class="row">
-  <div class="card"><span class="tag">snake-dark.svg (on dark)</span>
-    <img src="dist/snake-dark.svg" width="880"
-      onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'missing',textContent:'not generated yet'}))">
-  </div>
-</div>
-
-<h2>portrait <button id="replay">replay the load-in</button></h2>
-<div class="row">
-  <div class="card"><span class="tag">portrait.svg (on dark)</span>
-    <img class="portrait" src="assets/portrait.svg" width="300"
-      onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'missing',textContent:'not generated yet'}))">
-  </div>
-  <div class="card light"><span class="tag" style="color:#57606a">portrait.svg (on light)</span>
-    <img class="portrait" src="assets/portrait.svg" width="300"
-      onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'missing',textContent:'not generated yet'}))">
-  </div>
-</div>
-<script>
-  document.getElementById('replay').onclick = () => {
-    document.querySelectorAll('img.portrait').forEach(img => {
-      img.src = 'assets/portrait.svg?' + Date.now();
-    });
-  };
-</script>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Blessy Mol Charls · README preview</title>
+  <!-- Serve this checkout with python -m http.server --bind 127.0.0.1
+       Open /preview.html and change the browser's preferred colour scheme.
+       This is a GFM approximation. GitHub applies its own sanitiser and image proxy. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.9.0/github-markdown.css"
+    integrity="sha384-X2shx+NJpjDz2Pj4RRV7UUJWOF5zvFlJ8H8hzDTDEK8HIYY31T157AgGG6Kjq4w0" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.4/lib/marked.umd.js"
+    integrity="sha384-jNEnTuqSGgoM4cVRjeXME34uTqvv20hwdAqBzDjqmbTZwzOIJeKLFnuBpgC8yIYU" crossorigin="anonymous"></script>
+  <style>
+    :root { color-scheme: light dark }
+    body { margin: 0; background: light-dark(white, #0d1117) }
+    article, aside { max-width: 894px; padding: 24px; margin: 0 auto; box-sizing: border-box }
+    aside { font: 14px/1.6 system-ui, sans-serif }
+    aside img { display: block; max-width: 100%; margin: 8px 0 }
+    aside .dark { background: #0d1117 }
+    aside .light { background: white }
+    aside summary, button { cursor: pointer }
+    @media (max-width: 767px) { article, aside { padding: 16px } }
+  </style>
+</head>
+<body>
+  <article class="markdown-body">To preview README.md, serve this folder with
+    <code>python -m http.server --bind 127.0.0.1</code> and open
+    <a href="http://127.0.0.1:8000/preview.html">the local preview</a>.</article>
+  <aside>
+    <details>
+      <summary>Preview tools · local assets and animation comparison</summary>
+      <p>The profile uses the system colour scheme and published animation URLs.
+        The comparisons below use local files from <code>dist/</code>.</p>
+      <button type="button" id="replay">Reload images</button>
+      <div id="gallery"></div>
+    </details>
+  </aside>
+  <script>
+    const article = document.querySelector('article')
+    async function preview() {
+      if (location.protocol === 'file:') return
+      try {
+        const res = await fetch('README.md', {cache: 'no-store'})
+        if (!res.ok) throw new Error('README.md returned ' + res.status)
+        if (!document.querySelector('link[rel=stylesheet]').sheet) throw new Error('Markdown stylesheet unavailable')
+        // Render this checkout's trusted README only. Do not accept arbitrary Markdown URLs.
+        article.innerHTML = marked.parse(await res.text(), {gfm: true})
+      } catch (error) {
+        article.textContent = 'Preview unavailable. ' + error.message
+      }
+    }
+    preview()
+    const gallery = document.querySelector('#gallery')
+    document.querySelector('aside details').addEventListener('toggle', () => {
+      if (gallery.childElementCount) return
+      for (const name of ['pacman-dark.svg', 'pacman.svg', 'snake-dark.svg', 'snake.svg',
+                          'pacman.gif', 'snake.gif', 'portrait.svg', 'portrait2.svg']) {
+        const img = new Image()
+        img.alt = name
+        img.className = name.includes('dark') || name.endsWith('gif') ? 'dark' : 'light'
+        img.width = name.startsWith('portrait') ? 420 : 880
+        img.onerror = () => img.replaceWith(' · missing locally')
+        img.src = (name.startsWith('portrait') ? 'assets/' : 'dist/') + name
+        const row = document.createElement('div')
+        row.append(name, img)
+        gallery.append(row)
+      }
+    })
+    document.querySelector('#replay').onclick = () => location.reload()
+  </script>
+</body>
+</html>

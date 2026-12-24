@@ -17,13 +17,13 @@ Preserves 100% of the original Platane/snk Snake animation mechanics:
 """
 
 import argparse
-import io
 import math
 import os
 import re
 import subprocess
-import sys
+import tempfile
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 try:
     from PIL import Image, ImageDraw
@@ -57,7 +57,7 @@ def get_snake_svg_source(out_dir, theme="dark"):
             ).decode("utf-8")
             if res and "<svg" in res:
                 return res
-        except Exception:
+        except (OSError, subprocess.CalledProcessError):
             pass
 
     raise RuntimeError(
@@ -77,6 +77,7 @@ def transform_snake_to_pacman_svg(snake_svg_content, theme="dark"):
     4. Modifies movement keyframes to rotate Pac-Man towards the travel direction.
     5. Synchronizes progress bars at the bottom with the mouth-contact timing.
     """
+    ET.fromstring(snake_svg_content)
     css_m = re.search(r'<style>(.*?)</style>', snake_svg_content, re.DOTALL)
     if not css_m:
         raise ValueError("Could not find <style> in SVG")
@@ -104,6 +105,8 @@ def transform_snake_to_pacman_svg(snake_svg_content, theme="dark"):
             pts.append((p, tx, ty))
 
     pts.sort(key=lambda x: x[0])
+    if len(pts) < 2 or duration_ms <= 0:
+        raise ValueError("Snake motion is empty or incompatible with this generator")
 
     def get_pos_at(pct):
         for i in range(len(pts) - 1):
@@ -207,7 +210,7 @@ def transform_snake_to_pacman_svg(snake_svg_content, theme="dark"):
 .sp2 {{ animation: sparkle 0.9s infinite ease-in-out 0.45s; transform-origin: -3px 10px; }}
 """
 
-    eye_color = "#161b22" if theme == "dark" else "#ffffff"
+    eye_color = "#0B1220"
     # Single Golden Snitch Pac-Man element
     pacman_elem = f"""<g id="magical-pacman" class="pacman-runner">
   <circle cx="8" cy="8" r="10" fill="url(#snitchAura)"/>
@@ -221,7 +224,7 @@ def transform_snake_to_pacman_svg(snake_svg_content, theme="dark"):
 </g>"""
 
     # Clean snake styles from CSS
-    new_css = re.sub(r'@keyframes s[0-3]\{.*?\}\.s', '', css)
+    new_css = re.sub(r'@keyframes s[0-3]\{.*?\}(?=\.s)', '', css)
     new_css = re.sub(r'\.s\{.*?\}', '', new_css)
     new_css = re.sub(r'\.s\.s[0-3]\{.*?\}', '', new_css)
 
@@ -244,6 +247,8 @@ def transform_snake_to_pacman_svg(snake_svg_content, theme="dark"):
             cell_map[cls.strip()] = (float(x), float(y))
 
     cell_kfs = re.findall(r'@keyframes (c[0-9a-z]+)\{([0-9.]+)%\{fill:var\((--c[1-4])\)\}([0-9.]+)%,100%\{fill:var\(--ce\)\}', css)
+    if not cells or not cell_map or {k[0] for k in cell_kfs} != set(cell_map):
+        raise ValueError("Missing calendar cells or unrecognised contribution keyframes")
 
     cell_new_timing = {}
     old_pct_to_new = {}
@@ -301,7 +306,7 @@ def transform_snake_to_pacman_svg(snake_svg_content, theme="dark"):
 
     new_css = re.sub(r'@keyframes (u[0-3])\{(.*?100%\{transform:scale\(1\.000,1\)\})\}', replace_u_block, new_css)
 
-    new_css += pacman_css
+    new_css += pacman_css + "@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
 
     # Replace CSS in SVG
     res = snake_svg_content.replace(css, new_css)
@@ -319,13 +324,12 @@ def render_pacman_gif(snake_svg_content, out_gif_path):
     """
     Renders the exact animated GIF corresponding to Platane/snk's loop:
     - Dynamic frame count and duration matching snake_svg_content exactly
-    - Active cells remain green until chomped by Pac-Man's mouth, then become empty #161b22
+    - Cells use the same intensity palette as the source SVG
     - Pac-Man chomps and rotates along the exact motion vector
     - Progress bars fill dynamically at the bottom
     """
     if not HAS_PIL:
-        print("[-] Pillow is not installed. Skipping GIF generation.")
-        return
+        raise RuntimeError("GIF output requires Pillow. Install it or request --format svg.")
 
     css_m = re.search(r'<style>(.*?)</style>', snake_svg_content, re.DOTALL)
     css = css_m.group(1)
@@ -423,12 +427,11 @@ def render_pacman_gif(snake_svg_content, out_gif_path):
         step_data.append(get_pos(p))
 
     level_colors = {
-        0: (22, 27, 34),
-        1: (14, 68, 41),
-        2: (0, 109, 50),
-        3: (38, 166, 65),
-        4: (57, 211, 83)
+        int(level): tuple(bytes.fromhex(color))
+        for level, color in re.findall(r'--c([0-4]):#([0-9a-fA-F]{6})\b', css)
     }
+    if len(level_colors) != 5:
+        raise ValueError("Expected five intensity colours in snake SVG")
 
     # Dynamically extract progress bar geometry from SVG
     u_rects = re.findall(r'<rect class="u\s+u([0-9]+)"[^>]*height="([0-9.]+)"[^>]*width="([0-9.]+)"[^>]*x="([0-9.]+)"', snake_svg_content)
@@ -443,15 +446,15 @@ def render_pacman_gif(snake_svg_content, out_gif_path):
             total_by_lvl[c["level"]] = total_by_lvl.get(c["level"], 0) + 1
 
     frames = []
-    WIDTH, HEIGHT = 880, 206
+    left, top, width, height = map(int, ET.fromstring(snake_svg_content).attrib["viewBox"].split())
 
     for f_idx in range(total_steps):
-        img = Image.new("RGB", (WIDTH, HEIGHT), (13, 17, 23))
+        img = Image.new("RGB", (width, height), (13, 17, 23))
         draw = ImageDraw.Draw(img)
 
         # 1. Cells
         for c in cell_list:
-            x, y = c["x"], c["y"]
+            x, y = c["x"] - left, c["y"] - top
             lvl = c["level"]
             eaten_step = c["eaten_step"]
             if lvl == 0 or (eaten_step != -1 and f_idx >= eaten_step):
@@ -471,12 +474,12 @@ def render_pacman_gif(snake_svg_content, out_gif_path):
             frac = eaten_by_lvl.get(ulvl, 0) / max(1, tot)
             if frac > 0:
                 cur_w = uw * frac
-                draw.rectangle([ux, 144, ux + cur_w, 144 + 12], fill=level_colors[ulvl])
+                draw.rectangle([ux - left, 144 - top, ux - left + cur_w, 156 - top], fill=level_colors[ulvl])
 
         # 3. Golden Snitch Pac-Man
         tx, ty, ang = step_data[f_idx]
-        cx = tx + 8
-        cy = ty + 8
+        cx = tx + 8 - left
+        cy = ty + 8 - top
         rad = 7
 
         chomp = 24 * abs(math.sin(f_idx * 0.45))
@@ -515,39 +518,30 @@ def main():
     parser.add_argument("--format", default="all", choices=["svg", "gif", "all"], help="Output format")
     args = parser.parse_args()
 
-    # Ensure output directory exists and is writable
-    if hasattr(os, "geteuid") and os.name != "nt":
-        try:
-            subprocess.run(["sudo", "chown", "-R", f"{os.geteuid()}:{os.getegid()}", args.out], check=False, stderr=subprocess.DEVNULL)
-        except Exception:
-            pass
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    print(f"Loading snake paths for {args.user}")
+    dark_source = get_snake_svg_source(out, "dark")
+    light_source = get_snake_svg_source(out, "light")
 
-    os.makedirs(args.out, exist_ok=True)
-
-    print(f"[+] Loading Snake animation source for user '{args.user}'...")
-    dark_source = get_snake_svg_source(args.out, "dark")
-    light_source = get_snake_svg_source(args.out, "light")
-
-    if args.format in ("svg", "all"):
-        print("[+] Generating pacman-dark.svg...")
-        pacman_dark = transform_snake_to_pacman_svg(dark_source, "dark")
-        ET.fromstring(pacman_dark) # validate XML
-        dark_out = os.path.join(args.out, "pacman-dark.svg")
-        with open(dark_out, "w", encoding="utf-8") as f:
-            f.write(pacman_dark)
-        print(f"[+] Saved {dark_out} ({len(pacman_dark)} bytes, XML valid).")
-
-        print("[+] Generating pacman.svg...")
-        pacman_light = transform_snake_to_pacman_svg(light_source, "light")
-        ET.fromstring(pacman_light) # validate XML
-        light_out = os.path.join(args.out, "pacman.svg")
-        with open(light_out, "w", encoding="utf-8") as f:
-            f.write(pacman_light)
-        print(f"[+] Saved {light_out} ({len(pacman_light)} bytes, XML valid).")
-    if args.format in ("gif", "all"):
-        print("[+] Generating pacman.gif...")
-        gif_out = os.path.join(args.out, "pacman.gif")
-        render_pacman_gif(dark_source, gif_out)
+    # Publish the requested set only after every render has succeeded.
+    with tempfile.TemporaryDirectory(dir=out) as work:
+        stage = Path(work)
+        if args.format in ("svg", "all"):
+            for theme, source, name in (("dark", dark_source, "pacman-dark.svg"),
+                                        ("light", light_source, "pacman.svg")):
+                svg = transform_snake_to_pacman_svg(source, theme)
+                ET.fromstring(svg)
+                (stage / name).write_text(svg, encoding="utf-8", newline="\n")
+        if args.format in ("gif", "all"):
+            gif = stage / "pacman.gif"
+            render_pacman_gif(dark_source, gif)
+            with Image.open(gif) as animation:
+                if not animation.is_animated:
+                    raise ValueError("Generated GIF has no animation")
+                animation.verify()
+        for asset in stage.iterdir():
+            asset.replace(out / asset.name)
 
     # Ensure legacy snake assets exist in output directory for backward compatibility
     snake_dark_file = os.path.join(args.out, "snake-dark.svg")
@@ -568,7 +562,7 @@ def main():
                     with open(snake_gif_file, "wb") as f:
                         f.write(gif_bytes)
                     break
-            except Exception:
+            except (OSError, subprocess.CalledProcessError):
                 pass
 
     print("[OK] Magical Pac-Man generation completed successfully!")
