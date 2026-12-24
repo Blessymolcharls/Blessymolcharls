@@ -100,7 +100,7 @@ We switched to a 2D browser board with chess.js for move validation and chessboa
 ## THE SPELLBOOK
 
 <p align="center">
-  <img src="assets/spellbook.svg" width="498" alt="54 technology icons, from C and Python to Blender, Figma and Canva. The table below lists the full set.">
+  <img src="assets/spellbook.svg" width="498" alt="36 technology icons, from C and Python to Blender, Figma and Canva. The table below lists the full set.">
 </p>
 
 | Discipline | Muggle Translation |
