@@ -100,21 +100,21 @@ We switched to a 2D browser board with chess.js for move validation and chessboa
 ## THE SPELLBOOK
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=python,ts,java,react,fastapi,flutter,arduino,blender&amp;perline=8" width="352" alt="Python, TypeScript, Java, React, FastAPI, Flutter, Arduino and Blender">
+  <img src="assets/spellbook.svg" width="498" alt="54 technology icons, from C and Python to Blender, Figma and Canva. The table below lists the full set.">
 </p>
 
-`CHARMS` Python · TypeScript · JavaScript · Java · C · C++ · Dart<br>
-`TRANSFIGURATION` React · Next.js · Flutter · Java Swing<br>
-`SPELLCRAFT` FastAPI · Flask · Node.js · Express · WebSockets · WebRTC
-
-`DIVINATION` scikit-learn · Sentence Transformers · Computer vision with MediaPipe and OpenCV<br>
-`ARITHMANCY` NumPy · Matplotlib<br>
-`POTIONS` MongoDB · SQLite · MariaDB · Hive · Database access with SQLAlchemy and [JDBC](https://github.com/Blessymolcharls/StudySync)
-
-`ANCIENT RUNES` Data structures · Algorithms · [Cache simulation with gem5](https://github.com/Blessymolcharls/cacheanalysis)<br>
-`MUGGLE ENGINEERING` ESP32 · Arduino · BLE<br>
-`ENCHANTMENTS` Git · GitHub Actions · pytest · Vite<br>
-`ARTIFICIAL MAGIC` 3D modelling in Blender
+| Discipline | Muggle Translation |
+| --- | --- |
+| `CHARMS` | C · C++ · Java · Python · JavaScript · TypeScript · Dart |
+| `TRANSFIGURATION` | HTML5 · CSS3 · React · Next.js · Tailwind CSS · Vite · Flutter · Java Swing |
+| `SPELLCRAFT` | Node.js · Express.js · Flask · FastAPI · WebSockets · WebRTC · CGI |
+| `POTIONS` | MySQL · MariaDB · MongoDB · PostgreSQL · SQLite · Hive<br>**Database access** · SQLAlchemy · [JDBC](https://github.com/Blessymolcharls/StudySync) |
+| `DIVINATION` | **Machine learning** · PyTorch · scikit-learn · Sentence Transformers<br>**Computer vision** · OpenCV · MediaPipe |
+| `ARITHMANCY` | NumPy · pandas · Matplotlib |
+| `ANCIENT RUNES` | Data structures · Algorithms · Computer architecture · [Cache simulation with gem5](https://github.com/Blessymolcharls/cacheanalysis) |
+| `MUGGLE ENGINEERING` | Arduino · ESP32 · Bluetooth Low Energy (BLE) · IoT |
+| `ENCHANTMENTS` | Git · GitHub · GitHub Actions · VS Code · IntelliJ IDEA · Docker · Postman · pytest |
+| `ARTIFICIAL MAGIC` | 3D modelling in Blender · Three.js · Figma · Canva |
 
 ## THE DAILY PROPHET
 
